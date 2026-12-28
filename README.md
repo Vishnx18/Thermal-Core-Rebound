@@ -12,3 +12,7 @@ In a clean Python 3.12 environment install tests/requirements.txt with pip and r
 
 ## Scope
 AI-assisted code and documentation. Synthetic heat inputs, cold start, linear conductances and at most eight impulses. No measurements or equipment certification. Public source for inspection. No additional reuse license granted.
+
+[Deployed source](https://github.com/Vishnx18/Thermal-Core-Rebound/commit/6093332230b9203f6aaa9f389d46e412ffd08cb2) · [Report](docs/Report.md) · [Theory](THEORY.md) · [Architecture](ARCHITECTURE.md) · [Verification](VALIDATION.md) · [Performance](BENCHMARKS.md) · [Study guide](LEARN.md) · [Interview](INTERVIEW.md)
+
+![Core rise peaks after the eighth surface heat pulse](assets/study.png)

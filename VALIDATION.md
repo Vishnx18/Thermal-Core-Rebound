@@ -1,0 +1,4 @@
+# Verification
+20 Node tests exercise analytical properties, heat balance sign, replay at equal temperatures, a pre-shutdown maximum, invalid constraints, the CLI and bundled controls. CLI and Python output repeated byte-for-byte locally.
+
+For four disjoint pairs there are 8!/16 = 2520 legal permutations. tests/reference.py explicitly filters permutations, propagates with SciPy expm, and locates the derivative zero independently through capacity-weighted symmetric diagonalization and 48 bisections per interval. The terminal bracket is checked at 100 s, giving width below 3.56e-13 s. Endpoint cases converge to a boundary. Six scenarios gave absolute peak errors up to 4.45e-15 K rounded upward, within 1e-10 K. This measures numerical agreement only. A real validation would need measured heat partition and embedded sensor dynamics.
