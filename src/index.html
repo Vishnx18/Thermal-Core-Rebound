@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thermal Core Rebound · 009</title><style>/*style*/</style>
+<header><b>Thermal Core Rebound</b><small>009 / TRANSIENT HEAT</small><button id="save">Export JSON</button></header>
+<main><small>IMPACT LAB &nbsp; / &nbsp; COLD START</small><h1>When does the core get hottest?</h1>
+<p>Eight surface heat pulses. Each odd pulse ID must follow its even partner. Explore the worst permitted order, including cooldown.</p>
+<section>
+<label>Pulse spacing <output id="gapOut"></output><input id="gap" type="range" min=".1" max="4" step=".05" value=".7"></label>
+<label>Conductance <output id="GOut"></output><input id="G" type="range" min=".05" max="2" step=".05" value=".6"></label>
+<label>Core limit <output id="limitOut"></output><input id="limit" type="range" min="1" max="16" step=".1" value="7.5"></label>
+<label>Trace order<select id="mode"><option value="exact">Two-state search</option><option value="shortcut">Core-only pruning</option></select></label>
+</section><div role="status" id="message"></div>
+<div class="grid"><article class="scene"><small>SELECTED TRACE · RISE ABOVE AMBIENT</small><h2 id="peak"></h2>
+<div id="plot"></div><div class="legend"><span>● Core</span><span>● Surface</span><span>– – Core limit</span></div></article>
+<article><small>MODEL COMPARISON</small><h2>Peak core rise</h2><div id="chart"></div>
+<small>SELECTED PULSE IDS</small><div class="path" id="path"></div><p id="lag"></p></article></div>
+<article><small>ENERGY INPUT · JOULES</small><div class="scroll"><table id="pulses" style="width:100%"></table></div></article>
+<footer>Simulated batch · 1 and 3 J/K surface and core capacities · 0.4 W/K ambient loss · Illustrative limits only. AI-assisted engineering study.</footer></main>
+<script type="module">/*script*/</script></html>

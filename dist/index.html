@@ -1,0 +1,165 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thermal Core Rebound · 009</title><style>*{box-sizing:border-box}body{margin:0;background:#edf2f6;color:#163247;font:15px/1.5 system-ui,sans-serif}header{background:#10293b;color:white;padding:17px 5%;display:flex;align-items:center;gap:18px;flex-wrap:wrap}b{font-size:19px}small{font:600 12px monospace;letter-spacing:1.4px;color:#00756c}header small,.scene small{color:#77ddce}button,select{border:1px solid #bacad3;border-radius:7px;background:white;color:inherit;padding:10px;font:inherit}button{margin-left:auto;background:#8ce8da;color:#10293b;border:none;font-weight:650;cursor:pointer}
+main{width:min(1120px,93%);margin:30px auto}h1,h2{letter-spacing:-.04em;margin:7px 0;line-height:1.18}h1{font-size:clamp(28px,4vw,43px)}h2{font-size:21px}p,footer{color:#496273;margin:10px 0 18px}section,.grid{display:grid;gap:16px}section,article{background:white;border-radius:14px;padding:22px;border:1px solid #dbe3e9}section{grid-template-columns:repeat(4,1fr)}label{font-weight:600}input,select{width:100%;display:block;margin-top:8px}input{height:30px;accent-color:#00756c}output{float:right;color:#00756c;font-variant-numeric:tabular-nums}
+#message{margin:15px 0;padding:13px 18px;font-weight:600;border-radius:8px;background:#d1eee7;color:#06554f}#message.warn{color:#843807;background:#ffe8cb}.grid{grid-template-columns:1.65fr 1fr;margin-bottom:16px}.scene{background:#10293b;color:#fff}.legend{color:#62efcc;display:flex;gap:16px;flex-wrap:wrap}.legend span:nth-child(2){color:#ffab68}.legend span:last-child{color:#bbccda}svg{width:100%}#chart{margin:26px 0}#chart strong{float:right}i{display:block;background:#e6eef3;margin:7px 0 16px;border-radius:5px}i div{height:11px;background:#008775;border-radius:5px}i:last-child div{background:#5376a5}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{padding:8px;text-align:right;border-bottom:1px solid #deeaee}th{background:#eef4f7}td:first-child,th:first-child{text-align:left}.scroll{overflow:auto}article,label{min-width:0}footer{font-size:13px;margin:20px 0}
+@media(max-width:850px){section{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}header small{display:none}}@media(max-width:540px){section{grid-template-columns:1fr}header{gap:5px;padding:12px 3%}b{font-size:16px}button{font-size:12px}article{padding:14px}td,th{padding:5px;font-size:12px}.legend{font-size:12px;gap:10px}main{margin-top:16px}}
+#compare{margin-top:12px;font-variant-numeric:tabular-nums}#compare div{display:flex;justify-content:space-between;padding:3px 0;border-top:1px solid #e0e9eb}
+.key{color:#007469;font-size:13px}.key span{color:#855643}.scene svg{margin:18px 0}.scene h2{font-variant-numeric:tabular-nums}#plot{max-height:230px}
+#strip{position:relative;height:18px;background:#e0eaf1;border-radius:5px}#strip span{position:absolute;height:100%;background:#c56526}#strip b{position:absolute;top:-4px;bottom:-4px;width:3px;background:#10293b}.ticks{display:flex;justify-content:space-between;font:13px monospace;margin-top:6px}#replay{margin-top:18px}#intervals{margin-top:10px;line-height:1.9;font-variant-numeric:tabular-nums}#intervals strong{display:inline-block;min-width:70px}#plot{max-height:none}
+#chart i{position:relative}#chart i:after{content:"";position:absolute;left:var(--limit);top:-4px;bottom:-4px;border-left:2px solid #b94700}tr.focus{background:#e0f5ef}tr.fail td:last-child{color:#9f3c03}#plot svg{display:block}#chart{margin:16px 0}#compare{font-size:14px}
+.path{display:flex;gap:5px}.path span{background:#e9eff3;padding:5px 0;flex:1;text-align:center;font:bold 15px monospace;border-radius:4px}.path .hot{background:#087568;color:white}article p{margin:11px 0 7px}#apply{margin:14px 0 0}button:disabled{opacity:.45;cursor:default}#plot svg{display:block;margin:12px 0}.scene{display:flex;flex-direction:column;justify-content:center}
+</style>
+<header><b>Thermal Core Rebound</b><small>009 / TRANSIENT HEAT</small><button id="save">Export JSON</button></header>
+<main><small>IMPACT LAB &nbsp; / &nbsp; COLD START</small><h1>When does the core get hottest?</h1>
+<p>Eight surface heat pulses. Each odd pulse ID must follow its even partner. Explore the worst permitted order, including cooldown.</p>
+<section>
+<label>Pulse spacing <output id="gapOut"></output><input id="gap" type="range" min=".1" max="4" step=".05" value=".7"></label>
+<label>Conductance <output id="GOut"></output><input id="G" type="range" min=".05" max="2" step=".05" value=".6"></label>
+<label>Core limit <output id="limitOut"></output><input id="limit" type="range" min="1" max="16" step=".1" value="7.5"></label>
+<label>Trace order<select id="mode"><option value="exact">Two-state search</option><option value="shortcut">Core-only pruning</option></select></label>
+</section><div role="status" id="message"></div>
+<div class="grid"><article class="scene"><small>SELECTED TRACE · RISE ABOVE AMBIENT</small><h2 id="peak"></h2>
+<div id="plot"></div><div class="legend"><span>● Core</span><span>● Surface</span><span>– – Core limit</span></div></article>
+<article><small>MODEL COMPARISON</small><h2>Peak core rise</h2><div id="chart"></div>
+<small>SELECTED PULSE IDS</small><div class="path" id="path"></div><p id="lag"></p></article></div>
+<article><small>ENERGY INPUT · JOULES</small><div class="scroll"><table id="pulses" style="width:100%"></table></div></article>
+<footer>Simulated batch · 1 and 3 J/K surface and core capacities · 0.4 W/K ambient loss · Illustrative limits only. AI-assisted engineering study.</footer></main>
+<script type="module">const defaults={"heat":[0.3893680506644251,16.513126016794256,1.0254408099385426,10.661620123720256,0.7725647985088299,15.234147177178498,1.663455641720447,7.79976433572228],"before":[[0,1],[2,3],[4,5],[6,7]],"gap":0.7,"G":0.6,"limit":7.5};
+// Temperatures are excess over ambient. Cs=1, Cc=3 J/K and H=0.4 W/K.
+function kernel(G){
+  const f=G/3, a=G+0.4;
+  const delta=Math.hypot(a-f,2*Math.sqrt(G*f));
+  const fast=(a+f+delta)/2, slow=0.4*f/fast;
+  function modes({s,c}){
+    const A=(f*(s-c)+fast*c)/delta;
+    return [A,c-A];
+  }
+  function flow(state,t){
+    if(t===0)return state;
+    const [A,B]=modes(state);
+    const x=A*Math.exp(-slow*t), y=B*Math.exp(-fast*t);
+    return {s:(1-slow/f)*x+(1-fast/f)*y,c:x+y};
+  }
+  function peak(state,end){
+    const [A]=modes(state);
+    const t=state.s<=state.c?0:Math.min(end,Math.log1p(f*(state.s-state.c)/(slow*A))/delta);
+    return {t,value:flow(state,t).c};
+  }
+  return {flow,peak};
+}
+
+function validate({heat,before,gap,G,limit}){
+  const valid=(x,l,h)=>Number.isFinite(x)&&x>=l&&x<=h;
+  if(!Array.isArray(heat)||!valid(heat.length,1,8)||![...heat].every(x=>valid(x,0,100))||
+     !valid(gap,.05,30)||!valid(G,.05,5)||!valid(limit,0,500)||!Array.isArray(before))
+    throw new RangeError('Check heat, gap, G, limit and before');
+  const need=heat.map(()=>0);
+  for(const pair of before){
+    if(!Array.isArray(pair)||pair.length!==2||![...pair].every(i=>Number.isInteger(i)&&valid(i,0,heat.length-1)))
+      throw new RangeError('Bad precedence pair');
+    need[pair[1]]|=1<<pair[0];
+  }
+  return need;
+}
+
+function study(settings){
+  const need=validate(settings), {heat,gap,G,limit}=settings;
+  const {flow,peak}=kernel(G), end=(1<<heat.length)-1;
+  function solve(scalar){
+    const lists=Array.from({length:end+1},()=>[]);
+    lists[0].push({s:0,c:0,path:[]});
+    let best={value:-1}, sampled=0, visited=0, width=0;
+    for(let m=0;m<=end;m++){
+      const list=lists[m];
+      if(!list.length)continue;
+      visited+=list.length;
+      list.sort((a,b)=>b.s-a.s||b.c-a.c);
+      let high=-1;
+      const front=list.filter(z=>{
+        if(z.c<=high)return false;
+        high=z.c;
+        return true;
+      });
+      if(scalar)front.splice(0,front.length-1);
+      width=Math.max(width,front.length);
+      for(const z of front){
+        const p=peak(z,m===end?Infinity:gap);
+        sampled=Math.max(sampled,z.c);
+        if(m&&p.value>best.value)best={...p,path:z.path,time:(z.path.length-1)*gap+p.t};
+        const next=flow(z,gap);
+        for(let i=0;i<heat.length;i++){
+          if((m&(1<<i))||(need[i]&~m))continue;
+          lists[m|(1<<i)].push({s:next.s+heat[i],c:next.c,path:[...z.path,i]});
+        }
+      }
+    }
+    if(!lists[end].length)throw new RangeError('Cyclic precedence');
+    const order=best.path.slice();
+    while(order.length<heat.length){
+      const m=order.reduce((bits,i)=>bits|(1<<i),0);
+      order.push(need.findIndex((bits,i)=>!(m&(1<<i))&&!(bits&~m)));
+    }
+    return {...best,order,sampled,visited,width};
+  }
+  const exact=solve(false), shortcut=solve(true);
+  return {settings,exact,shortcut,pass:exact.value<=limit};
+}
+
+function trace({heat,G,gap},order){
+  const {flow,peak}=kernel(G), points=[];
+  let z={s:0,c:0};
+  order.forEach((i,k)=>{
+    points.push({...z,t:k*gap});
+    z={s:z.s+heat[i],c:z.c};
+    const duration=k===order.length-1?peak(z,Infinity).t+4:gap;
+    for(let j=0;j<=60;j++){
+      const dt=j*duration/60;
+      points.push({...flow(z,dt),t:k*gap+dt});
+    }
+    z=flow(z,gap);
+  });
+  return points;
+}
+
+
+const el=id=>document.getElementById(id);
+let result;
+function update(){
+  try{
+    const cfg={...defaults};
+    for(const [id,unit] of [['gap','s'],['G','W/K'],['limit','K']]){
+      cfg[id]=Number(el(id).value);
+      el(id+'Out').textContent=cfg[id]+' '+unit;
+    }
+    result=study(cfg);
+    const {exact,shortcut,pass}=result, z=result[el('mode').value];
+    const pts=trace(cfg,z.order), top=Math.ceil(Math.max(cfg.limit,...pts.map(p=>p.s)));
+    const x=t=>45+530*t/pts.at(-1).t, y=v=>242-220*v/top;
+    const line=(key,color)=>'<polyline fill="none" stroke="'+color+'" stroke-width="3" points="'+pts.map(p=>x(p.t)+','+y(p[key])).join(' ')+'"/>';
+    let grid='';
+    for(let j=0;j<=4;j++){
+      const t=pts.at(-1).t*j/4, v=top*j/4;
+      grid+='<path d="M45 '+y(v)+'h530" stroke="#355267"/><text x="1" y="'+(y(v)+5)+'">'+v.toFixed(1)+'</text><text x="'+x(t)+'" text-anchor="middle" y="267">'+t.toFixed(1)+'s</text>';
+    }
+    el('plot').innerHTML='<svg viewBox="0 0 610 280" fill="#cde2ed" aria-label="Temperature rise in kelvin against seconds">'+grid+
+      '<path d="M45 '+y(cfg.limit)+'h530" stroke="#bbccda" stroke-dasharray="6 6"/>'+line('s','#ffab68')+line('c','#62efcc')+
+      '<circle cx="'+x(z.time)+'" cy="'+y(z.value)+'" r="6" fill="white"/></svg>';
+    el('peak').textContent=z.value.toFixed(3)+' K at '+z.time.toFixed(3)+' s';
+    el('lag').textContent='Peak '+z.t.toFixed(3)+' s after pulse '+z.path.at(-1)+'.';
+    el('message').className=pass?'':'warn';
+    el('message').textContent=pass?'All orders meet the model limit.':shortcut.value<=cfg.limit?'False pass with core-only pruning. The full search exceeds the limit.':'The full search and core-only shortcut both exceed the limit.';
+    el('path').innerHTML=z.order.map(i=>'<span>'+i+'</span>').join('');
+    el('chart').innerHTML=[['Two-state',exact.value],['Core-only pruning',shortcut.value],['At impacts only',exact.sampled]].map(([key,v])=>
+      key+'<strong>'+v.toFixed(3)+' K</strong><i style="--limit:'+100*cfg.limit/Math.max(cfg.limit,exact.value)+'%"><div style="width:'+100*v/Math.max(cfg.limit,exact.value)+'%"></div></i>').join('');
+    el('pulses').innerHTML='<tr>'+cfg.heat.map((q,i)=>'<th>ID '+i+'</th>').join('')+'</tr><tr>'+cfg.heat.map(q=>'<td>'+q.toFixed(3)+'</td>').join('')+'</tr>';
+    el('save').disabled=false;
+  }catch(e){el('save').disabled=true;el('message').textContent=e.message;}
+}
+for(const id of ['G','gap','limit','mode'])el(id).oninput=update;
+el('save').onclick=()=>{
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}));
+  a.download='core.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+update();
+</script></html>
